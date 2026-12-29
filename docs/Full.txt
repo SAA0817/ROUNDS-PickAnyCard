@@ -1,0 +1,23 @@
+First To v2.0.0  |  Windows Steam 版 ROUNDS  |  首次安装
+
+双方退出游戏，将压缩包解压到临时目录。
+在 Steam 库中右键 ROUNDS → 管理 → 浏览本地文件。
+将以下四项复制到 ROUNDS.exe 旁边，保留原有目录层级。
+
+  BepInEx\
+  corlibs\
+  doorstop_config.ini
+  winhttp.dll
+
+如果已经有 BepInEx 5，请只复制 BepInEx\plugins\FirstTo.dll。
+已有加载器时不要覆盖 winhttp.dll 或 doorstop_config.ini。
+
+房主在主菜单右上角设置轮数和选卡规则，然后邀请好友。
+双方都装 2.0.0 才能自由选卡。F6 查看规则，F9 本次回到随机选卡。
+退出游戏并将 FirstTo.dll 移出 plugins 即可卸载模组。
+完整说明与源码 https://github.com/SAA0817/ROUNDS-FirstTo
+
+For a clean install, copy BepInEx, corlibs, winhttp.dll and doorstop_config.ini
+next to ROUNDS.exe. For an existing BepInEx 5 setup, copy only FirstTo.dll
+to BepInEx\plugins. Install v2.0.0 on both PCs to enable free picks.
+Loader notices are included in ThirdParty.

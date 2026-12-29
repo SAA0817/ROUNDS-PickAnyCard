@@ -1,0 +1,7 @@
+{
+  "name": "FirstTo",
+  "version_number": "2.0.0",
+  "website_url": "https://github.com/SAA0817/ROUNDS-FirstTo",
+  "description": "Set a 5-20 round win target and pick any card in private and local ROUNDS matches. Chinese controls. 双人自由选卡与自定义胜局。",
+  "dependencies": ["BepInEx-BepInExPack_ROUNDS-5.4.1901"]
+}
