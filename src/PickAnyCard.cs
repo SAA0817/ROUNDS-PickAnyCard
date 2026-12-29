@@ -12,12 +12,13 @@ using Photon.Realtime;
 using UnityEngine;
 using Props = ExitGames.Client.Photon.Hashtable;
 
-namespace FirstTo
+namespace PickAnyCard
 {
-    [BepInPlugin(Id, "First To", "2.0.0")]
+    [BepInPlugin(Id, "Pick Any Card", "2.0.1")]
     [BepInProcess("ROUNDS.exe")]
     public sealed class Plugin : BaseUnityPlugin
     {
+        // Keep the original ID so existing configuration files continue to load.
         public const string Id = "mao.rounds.firstto";
         // Changing the wire protocol requires new property names on BOTH sides.
         internal const string Goal = "mao.ft1.goal";
@@ -50,7 +51,7 @@ namespace FirstTo
             try
             {
                 harmony.PatchAll(typeof(Plugin).Assembly);
-                Logger.LogInfo("First To ready. F6 or Home for status. F7/F8 or PgDn/PgUp before hosting.");
+                Logger.LogInfo("Pick Any Card ready. F6 or Home for status. F7/F8 or PgDn/PgUp before hosting.");
             }
             catch (Exception error)
             {
@@ -466,11 +467,11 @@ namespace FirstTo
                     font = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "Noto Sans CJK SC", "Arial" }, 20);
                     if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
                 }
-                panel = new GameObject("FirstTo HUD", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
+                panel = new GameObject("Pick Any Card HUD", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
                 var canvas = panel.GetComponent<Canvas>();
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
                 canvas.sortingOrder = 32000;
-                Logger.LogInfo("First To HUD initialized.");
+                Logger.LogInfo("Pick Any Card HUD initialized.");
             }
             if (board != null) { board.gameObject.SetActive(false); UnityEngine.Object.Destroy(board.gameObject); }
             buttons.Clear();
@@ -478,7 +479,7 @@ namespace FirstTo
             int h = mode == 3 ? 634 : mode == 2 ? 80 : collapsed ? 52 : 210;
             float scale = Math.Min(Screen.width / 1280f, Screen.height / 720f);
             scale = Mathf.Max(0.35f, scale);
-            board = Node(panel.transform, "First To", 0, 0, w, h);
+            board = Node(panel.transform, "Pick Any Card", 0, 0, w, h);
             board.localScale = Vector3.one * scale;
             if (mode == 3)
             {

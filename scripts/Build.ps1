@@ -15,8 +15,8 @@ if (!$OutDir) { $OutDir = Join-Path $root 'build' }
 $OutDir = (Resolve-Path -LiteralPath $OutDir).Path
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $managed = Join-Path $Game 'ROUNDS_Data\Managed'
-$src = Join-Path $root 'src\FirstTo.cs'
-$dll = Join-Path $OutDir 'FirstTo.dll'
+$src = Join-Path $root 'src\PickAnyCard.cs'
+$dll = Join-Path $OutDir 'PickAnyCard.dll'
 $refs = @('mscorlib','System','System.Core','netstandard','UnityEngine','UnityEngine.CoreModule',
     'Unity.Localization','Unity.Addressables','Unity.ResourceManager','UnityEngine.UI',
     'UnityEngine.UIModule','UnityEngine.TextRenderingModule','UnityEngine.InputLegacyModule',

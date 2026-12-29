@@ -32,7 +32,7 @@ class Check {
     }
     static T Blank<T>() { return (T)FormatterServices.GetUninitializedObject(typeof(T)); }
     static void CheckSettings(string dll) {
-        var plugin = Assembly.LoadFrom(dll).GetType("FirstTo.Plugin",true);
+        var plugin = Assembly.LoadFrom(dll).GetType("PickAnyCard.Plugin",true);
         var method = plugin.GetMethod("Resolve",All);
         var goal = (string)plugin.GetField("Goal",All).GetRawConstantValue();
         var ready = (string)plugin.GetField("Ready",All).GetRawConstantValue();

@@ -1,10 +1,10 @@
-<img src="thunderstore/icon.png" width="76" align="right" alt="First To">
+<img src="thunderstore/icon.png" width="76" align="right" alt="Pick Any Card">
 
-# First To · ROUNDS
+# Pick Any Card · ROUNDS
 
-和朋友玩 ROUNDS 时，可以自己定先赢几轮，也可以每次从全部卡牌里挑一张。
+每次选卡都能从全部卡牌里任选一张。和朋友玩 ROUNDS，还能自己定先赢几轮。
 
-## [⬇ 下载完整包（Windows · 2 MB）](https://github.com/SAA0817/ROUNDS-FirstTo/releases/download/v2.0.0/FirstTo-v2.0.0-Full.zip)
+## [⬇ 下载完整包（Windows · 2 MB）](https://github.com/SAA0817/ROUNDS-PickAnyCard/releases/download/v2.0.1/PickAnyCard-v2.0.1-Full.zip)
 
 第一次给 ROUNDS 装 Mod，下载这一个就够了。**和朋友联机时，两个人都要装。**
 
@@ -23,7 +23,9 @@
 <details>
 <summary>已经装过 Mod？展开查看其他下载</summary>
 
-- [插件包](https://github.com/SAA0817/ROUNDS-FirstTo/releases/download/v2.0.0/FirstTo-v2.0.0-Plugin.zip) · 已有 BepInEx 5，直接把 `FirstTo.dll` 放进 `BepInEx\plugins`。
-- [Thunderstore 格式包](https://github.com/SAA0817/ROUNDS-FirstTo/releases/download/v2.0.0/FirstTo-v2.0.0-Thunderstore.zip) · 用模组管理器本地导入 ZIP。
+- [插件包](https://github.com/SAA0817/ROUNDS-PickAnyCard/releases/download/v2.0.1/PickAnyCard-v2.0.1-Plugin.zip) · 已有 BepInEx 5，直接把 `PickAnyCard.dll` 放进 `BepInEx\plugins`。
+- [Thunderstore 格式包](https://github.com/SAA0817/ROUNDS-PickAnyCard/releases/download/v2.0.1/PickAnyCard-v2.0.1-Thunderstore.zip) · 用模组管理器本地导入 ZIP。
+
+从旧版升级时，先把 `FirstTo.dll` 移出插件目录。原来的设置会保留。
 
 </details>

@@ -18,7 +18,7 @@ $game = 'C:\Program Files (x86)\Steam\steamapps\common\ROUNDS'
 单独验证待发布的 DLL 时运行以下命令。
 
 ```powershell
-.\scripts\Test.ps1 -Game $game -Dll .\build\FirstTo.dll
+.\scripts\Test.ps1 -Game $game -Dll .\build\PickAnyCard.dll
 ```
 
 ## 生成发布包
@@ -30,10 +30,10 @@ Invoke-WebRequest -Uri 'https://thunderstore.io/package/download/BepInEx/BepInEx
 python .\scripts\package.py --loader .\build\loader.zip
 ```
 
-默认读取 `build/FirstTo.dll`，生成 `dist/FirstTo-v2.0.0-{Full,Plugin,Thunderstore}.zip` 并输出各包 SHA-256。也可用 `--dll` 与 `--out` 指定输入 DLL 和输出目录。手动编译的 .NET Framework DLL 可能带有不同的时间戳和模块标识，校验公开下载时请使用对应 Release 的哈希。
+默认读取 `build/PickAnyCard.dll`，生成 `dist/PickAnyCard-v2.0.1-{Full,Plugin,Thunderstore}.zip` 并输出各包 SHA-256。也可用 `--dll` 与 `--out` 指定输入 DLL 和输出目录。手动编译的 .NET Framework DLL 可能带有不同的时间戳和模块标识，校验公开下载时请使用对应 Release 的哈希。
 
 ## 代码入口
 
-`src/FirstTo.cs` 是插件入口。私人建房时房主写入目标轮数和自由选卡模式，加入者通过 Photon 玩家属性声明兼容版本。每次开局或重赛都读取同一份房间状态。选卡时仅包装本机选手的发牌协程，核对生成的第一张卡与选择一致后，通过游戏原有的 `Pick` 流程提交。
+`src/PickAnyCard.cs` 是插件入口。私人建房时房主写入目标轮数和自由选卡模式，加入者通过 Photon 玩家属性声明兼容版本。每次开局或重赛都读取同一份房间状态。选卡时仅包装本机选手的发牌协程，核对生成的第一张卡与选择一致后，通过游戏原有的 `Pick` 流程提交。
 
 参考 Steam Build 为 `21020021`。其他版本若修改了游戏类或方法签名，应重新构建并测试。

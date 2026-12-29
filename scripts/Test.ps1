@@ -20,7 +20,7 @@ $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if ($LASTEXITCODE) { throw 'Test compilation failed' }
 & "$OutDir\Check.exe" $managed $Core $Dll
 if ($LASTEXITCODE) { throw 'Plugin checks failed' }
-& $csc /nologo /target:exe "/out:$OutDir\Fixture.exe" /r:System.Drawing.dll "$root\tests\Fixture.cs" "$root\src\FirstTo.cs"
+& $csc /nologo /target:exe "/out:$OutDir\Fixture.exe" /r:System.Drawing.dll "$root\tests\Fixture.cs" "$root\src\PickAnyCard.cs"
 if ($LASTEXITCODE) { throw 'Fixture compilation failed' }
 & "$OutDir\Fixture.exe"
 if ($LASTEXITCODE) { throw 'Card picker checks failed' }

@@ -37,26 +37,26 @@ def write_zip(path, files):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dll", type=Path, default=ROOT / "build" / "FirstTo.dll")
+    parser.add_argument("--dll", type=Path, default=ROOT / "build" / "PickAnyCard.dll")
     parser.add_argument("--loader", type=Path, required=True, help="BepInExPack_ROUNDS 5.4.1901 ZIP")
     parser.add_argument("--out", type=Path, default=ROOT / "dist")
     args = parser.parse_args()
     meta = json.loads((TS / "manifest.json").read_text(encoding="utf-8"))
     version = meta["version_number"]
-    require(meta["name"] == "FirstTo" and re.fullmatch(r"\d+\.\d+\.\d+", version), "Invalid name/version")
+    require(meta["name"] == "Pick_Any_Card" and re.fullmatch(r"\d+\.\d+\.\d+", version), "Invalid name/version")
     require(meta["dependencies"] == [DEPENDENCY], "Incorrect loader dependency")
     require(0 < len(meta["description"]) <= 250, "Invalid description length")
     require(meta["website_url"].startswith("https://github.com/"), "Invalid project URL")
-    source = (ROOT / "src/FirstTo.cs").read_text(encoding="utf-8-sig")
-    require('[BepInPlugin(Id, "First To", "' + version + '")]' in source, "Source version mismatch")
+    source = (ROOT / "src/PickAnyCard.cs").read_text(encoding="utf-8-sig")
+    require('[BepInPlugin(Id, "Pick Any Card", "' + version + '")]' in source, "Source version mismatch")
     dll = args.dll.read_bytes()
-    require(dll.startswith(b"MZ") and b"mao.rounds.firstto" in dll and version.encode() in dll, "Wrong DLL")
+    require(dll.startswith(b"MZ") and b"mao.rounds.firstto" in dll and b"Pick Any Card" in dll and version.encode() in dll, "Wrong DLL")
     icon = (TS / "icon.png").read_bytes()
     require(icon.startswith(b"\x89PNG\r\n\x1a\n") and struct.unpack(">II", icon[16:24]) == (256, 256), "Invalid icon")
     require(sha256(args.loader.read_bytes()).hexdigest() == LOADER_SHA, "Unexpected BepInEx archive")
     args.out.mkdir(exist_ok=True, parents=True)
-    base = "FirstTo-v" + version + "-"
-    full = {"BepInEx/plugins/FirstTo.dll": dll, "README.txt": (ROOT / "docs/Full.txt").read_bytes()}
+    base = "PickAnyCard-v" + version + "-"
+    full = {"BepInEx/plugins/PickAnyCard.dll": dll, "README.txt": (ROOT / "docs/Full.txt").read_bytes()}
     prefix = "BepInExPack_ROUNDS/"
     with ZipFile(args.loader) as loader:
         for name in loader.namelist():
@@ -68,9 +68,9 @@ def main():
         full["ThirdParty/" + lib + ".txt"] = (ROOT / "third-party" / (lib + ".txt")).read_bytes()
     full["ThirdParty/SOURCES.md"] = (ROOT / "third-party/SOURCES.md").read_bytes()
     require({"BepInEx/core/BepInEx.dll", "doorstop_config.ini", "winhttp.dll", "corlibs/mscorlib.dll"} <= set(full), "Incomplete loader")
-    plugin = {"FirstTo.dll": dll, "README.txt": (ROOT / "docs/Plugin.txt").read_bytes()}
+    plugin = {"PickAnyCard.dll": dll, "README.txt": (ROOT / "docs/Plugin.txt").read_bytes()}
     ts = {name: (TS / name).read_bytes() for name in ("manifest.json", "README.md", "icon.png")}
-    ts["plugins/FirstTo.dll"] = dll
+    ts["plugins/PickAnyCard.dll"] = dll
     for flavor, files in [("Full", full), ("Plugin", plugin), ("Thunderstore", ts)]:
         write_zip(args.out / (base + flavor + ".zip"), files)
 
