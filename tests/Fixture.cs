@@ -21,7 +21,9 @@ namespace BepInEx.Configuration {
 }
 namespace HarmonyLib {
  public class HarmonyPatch:Attribute { public HarmonyPatch(Type t,string s,params Type[] a){} }
- public class Harmony { public Harmony(string s){} public void PatchAll(Assembly a){} public void UnpatchSelf(){} }
+ public class HarmonyPriority:Attribute { public int priority; public HarmonyPriority(int priority){this.priority=priority;} }
+ public static class Priority { public const int First=800; }
+ public class Harmony { public static int unpatchCalls; public Harmony(string s){} public void PatchAll(Assembly a){} public void UnpatchSelf(){unpatchCalls++;} }
  public class AccessTools { public static FieldInfo Field(Type t,string s){return t.GetField(s);} public static MethodInfo Method(Type t,string s,Type[] a){return t.GetMethod(s);} }
 }
 namespace ExitGames.Client.Photon {public class Hashtable:Dictionary<object,object>{}}
@@ -40,7 +42,7 @@ public class UIHandler {public static UIHandler instance=new UIHandler();public 
 public class MainMenuHandler {public static MainMenuHandler instance=new MainMenuHandler();public bool isOpen=true;}
 public class GameManager {public static GameManager instance=new GameManager();public bool isPlaying;}
 public class FakeStat {public bool IsEmpty;public string GetLocalizedString(){return "test";}}
-public class CardInfoStat { public bool positive; public string stat,amount; public int simepleAmount; public FakeStat LocalizedStat; public FakeStat GetLocalizedAmount(){return null;} public string GetSimpleAmount(){return "";} }
+public class CardInfoStat { public bool positive, throwSimple; public string stat,amount; public int simepleAmount; public FakeStat LocalizedStat; public FakeStat GetLocalizedAmount(){return null;} public string GetSimpleAmount(){if(throwSimple)throw new InvalidOperationException("bad stat");return "";} }
 public class CardInfo:Component { public int rarity; public bool allowMultiple=true;public CardInfo sourceCard; public string CardName,CardDescription,name; public CardInfoStat[] cardStats; }
 public class CardChoice {
  public CardInfo[] cards; public List<GameObject> spawnedCards=new List<GameObject>(); public int currentlySelectedCard, pickrID,picks=1; public bool IsPicking=true,isActiveAndEnabled=true;
@@ -124,7 +126,7 @@ class Fixture {
      Check(i==0||random,"override escaped first draw");
      var obj=new GameObject("card");
      obj.AddComponent<CardInfo>().sourceCard=random||mismatch?game.cards[i]:((GameObject)args[1]).GetComponent<CardInfo>();
-     game.spawnedCards.Add(obj);
+     if(game.spawnedCards!=null)game.spawnedCards.Add(obj);
      yield return null;
    }
    game.picks--;
@@ -167,6 +169,18 @@ class Fixture {
    b=new CardChoice{cards=cards};bi=Begin(b);b.IsPicking=false;Finish(bi);Check(b.calls==0,"exit");
    b=new CardChoice{cards=cards};bi=Begin(b);Hook("StopMode","Prefix");Finish(bi);Check(b.calls==0,"cancel");
    var pass=new CardChoice{cards=cards};var orig=Simulate(pass,false);object[] unwrapped={pass,null,orig};Hook("Deal","Postfix",unwrapped);Check(unwrapped[2]==orig,"vanilla");
+   var drawPrefix=typeof(Plugin).GetNestedType("Draw",flags).GetMethod("Prefix",flags);
+   var prios=drawPrefix.GetCustomAttributes(typeof(HarmonyLib.HarmonyPriority),false);
+   Check(prios.Length==1&&((HarmonyLib.HarmonyPriority)prios[0]).priority==HarmonyLib.Priority.First,"draw priority");
+   var savedUi=UIHandler.instance;UIHandler.instance=null;GM_ArmsRace.instance.roundsToWinGame=5;Hook("Begin","Prefix",GM_ArmsRace.instance);Check(GM_ArmsRace.instance.roundsToWinGame==10,"null ui handler");UIHandler.instance=savedUi;
+   var statMethod=typeof(Plugin).GetMethod("Stat",flags);
+   var brokenStat=new CardInfoStat{stat="伤害",amount="",simepleAmount=1,throwSimple=true};
+   Check((string)statMethod.Invoke(null,new object[]{brokenStat})=="伤害","stat null and throwing fallback");
+   var nullSpawn=new CardChoice{cards=cards,spawnedCards=null};
+   var nullIt=Begin(nullSpawn);Tick(KeyCode.Return);Finish(nullIt);Check(nullSpawn.calls==0,"null spawnedCards");
+   var beforeUnpatch=HarmonyLib.Harmony.unpatchCalls;
+   typeof(Plugin).GetMethod("OnDestroy",flags).Invoke(p,null);
+   Check(HarmonyLib.Harmony.unpatchCalls==beforeUnpatch+1&&Get("panel")==null&&Get("self")==null,"on destroy cleanup");
    Console.WriteLine("PASS "+tests+" card picker and interface checks with simulated game and Unity components");
  }
 }

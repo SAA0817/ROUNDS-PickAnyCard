@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Compile and run offline UI & card-picker fixture suite
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          New-Item -ItemType Directory -Force -Path build | Out-Null
+          & $csc /nologo /codepage:65001 /target:exe /out:build\Fixture.exe /r:System.Drawing.dll tests\Fixture.cs src\PickAnyCard.cs
+          if ($LASTEXITCODE -ne 0) { throw "Fixture compilation failed" }
+          & .\build\Fixture.exe
+          if ($LASTEXITCODE -ne 0) { throw "Fixture tests failed" }
+
+      - name: Verify packaging script, manifest, version, and icon
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m py_compile scripts/package.py
+          if ($LASTEXITCODE -ne 0) { throw "py_compile failed" }
+          python scripts/package.py --check
+          if ($LASTEXITCODE -ne 0) { throw "package.py --check failed" }
+
+      - name: Smoke-test release archive layouts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import hashlib, sys, tempfile
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          sys.path.insert(0, 'scripts')
+          import package
+
+          with tempfile.TemporaryDirectory() as tmp:
+              tmp_path = Path(tmp)
+              loader = tmp_path / 'loader.zip'
+              with ZipFile(loader, 'w') as zf:
+                  zf.writestr('README.md', 'loader readme')
+                  zf.writestr('manifest.json', '{}')
+                  for rel in ('BepInEx/core/BepInEx.dll', 'doorstop_config.ini', 'winhttp.dll', 'corlibs/mscorlib.dll'):
+                      zf.writestr('BepInExPack_ROUNDS/' + rel, b'stub')
+              dll = tmp_path / 'PickAnyCard.dll'
+              version = package.validate_metadata()[0]
+              dll.write_bytes(b'MZ' + b'mao.rounds.firstto' + b'Pick Any Card' + version.encode())
+              out_dir = tmp_path / 'dist'
+              package.LOADER_SHA = hashlib.sha256(loader.read_bytes()).hexdigest()
+              sys.argv = ['package.py', '--dll', str(dll), '--loader', str(loader), '--out', str(out_dir)]
+              package.main()
+              base = f'PickAnyCard-v{version}-'
+              with ZipFile(out_dir / (base + 'Full.zip')) as zf:
+                  assert 'LICENSE' in zf.namelist(), 'Full.zip missing LICENSE'
+              with ZipFile(out_dir / (base + 'Plugin.zip')) as zf:
+                  assert 'LICENSE' in zf.namelist(), 'Plugin.zip missing LICENSE'
+              with ZipFile(out_dir / (base + 'Thunderstore.zip')) as zf:
+                  names = set(zf.namelist())
+                  assert {'LICENSE', 'CHANGELOG.md', 'manifest.json', 'README.md', 'icon.png', 'plugins/PickAnyCard.dll'} <= names, names
+          print('PASS archive layout smoke test')
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw "Archive smoke test failed" }
