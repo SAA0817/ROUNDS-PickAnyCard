@@ -12,6 +12,11 @@ using Photon.Realtime;
 using UnityEngine;
 using Props = ExitGames.Client.Photon.Hashtable;
 
+[assembly: AssemblyTitle("PickAnyCard")]
+[assembly: AssemblyProduct("ROUNDS-PickAnyCard")]
+[assembly: AssemblyVersion("2.0.1.0")]
+[assembly: AssemblyFileVersion("2.0.1.0")]
+
 namespace PickAnyCard
 {
     [BepInPlugin(Id, "Pick Any Card", "2.0.1")]
@@ -25,6 +30,7 @@ namespace PickAnyCard
         internal const string Ready = "mao.ft1.ready";
         const int Vanilla = 5, Max = 20;
         static Plugin self;
+        Harmony harmony;
         ConfigEntry<int> wins;
         static MethodInfo redraw;
         string notice;
@@ -47,7 +53,7 @@ namespace PickAnyCard
             free = Config.Bind("Match", "FreePick", true, "Allow a choice from all cards in compatible private matches.");
             redraw = AccessTools.Method(typeof(UIHandler), "SetNumberOfRounds", new[] { typeof(int) });
             if (redraw == null) { Logger.LogError("Unsupported ROUNDS scoreboard."); enabled = false; return; }
-            var harmony = new Harmony(Id);
+            harmony = new Harmony(Id);
             try
             {
                 harmony.PatchAll(typeof(Plugin).Assembly);
@@ -56,9 +62,29 @@ namespace PickAnyCard
             catch (Exception error)
             {
                 harmony.UnpatchSelf();
+                harmony = null;
                 enabled = false;
                 Logger.LogError(error);
             }
+        }
+
+        void OnDestroy()
+        {
+            CancelDraft();
+            if (harmony != null)
+            {
+                harmony.UnpatchSelf();
+                harmony = null;
+            }
+            if (panel != null)
+            {
+                panel.SetActive(false);
+                UnityEngine.Object.Destroy(panel);
+                panel = null;
+                board = null;
+                buttons.Clear();
+            }
+            if (self == this) self = null;
         }
 
         // Both players evaluate the same room snapshot. Nothing received from
@@ -145,7 +171,7 @@ namespace PickAnyCard
                 int n = Target();
                 if (__instance.roundsToWinGame != n)
                 {
-                    redraw.Invoke(UIHandler.instance, new object[] { n });
+                    if (UIHandler.instance != null && redraw != null) redraw.Invoke(UIHandler.instance, new object[] { n });
                     __instance.roundsToWinGame = n;
                 }
                 self.CancelDraft();
@@ -209,6 +235,7 @@ namespace PickAnyCard
         [HarmonyPatch(typeof(CardChoice), "GetRandomCard")]
         static class Draw
         {
+            [HarmonyPriority(Priority.First)]
             static bool Prefix(CardChoice __instance, ref GameObject __result)
             {
                 if (self.forcedCard == null || self.forcedOwner != __instance) return true;
@@ -296,7 +323,7 @@ namespace PickAnyCard
                 }
                 bool consumed = false;
                 var list = (List<GameObject>)spawned.GetValue(owner);
-                if (list.Count != 0) { draft = null; while (vanilla.MoveNext()) yield return vanilla.Current; yield break; }
+                if (list == null || list.Count != 0) { draft = null; while (vanilla.MoveNext()) yield return vanilla.Current; yield break; }
                 current.SetValue(owner, 0);
                 while (true)
                 {
@@ -319,9 +346,14 @@ namespace PickAnyCard
                 yield return null;
                 if (draft != d || !Alive(d)) yield break;
                 list = (List<GameObject>)spawned.GetValue(owner);
-                CardInfo first = list.Count > 0 && list[0] != null ? list[0].GetComponent<CardInfo>() : null;
+                int count = list != null ? list.Count : -1;
+                CardInfo first = count > 0 && list[0] != null ? list[0].GetComponent<CardInfo>() : null;
                 if (!consumed || first == null || first.sourceCard != d.selected || owner.picks != 0)
                 {
+                    string got = first != null && first.sourceCard != null ? first.sourceCard.name : "null";
+                    string want = d.selected != null ? d.selected.name : "null";
+                    Logger.LogInfo("Card mismatch: consumed=" + consumed + ", spawned=" + count
+                        + ", got=" + got + ", want=" + want + ", picks=" + owner.picks);
                     Show("请用原版界面选卡", "本次未能核对所选卡牌");
                     yield break;
                 }
@@ -534,9 +566,18 @@ namespace PickAnyCard
             try
             {
                 if (stat.LocalizedStat != null && !stat.LocalizedStat.IsEmpty) key = stat.LocalizedStat.GetLocalizedString();
-                if (String.IsNullOrEmpty(amount) && (int)stat.simepleAmount != 0) amount = stat.GetLocalizedAmount().GetLocalizedString();
+                if (String.IsNullOrEmpty(amount) && (int)stat.simepleAmount != 0)
+                {
+                    var localizedAmount = stat.GetLocalizedAmount();
+                    if (localizedAmount != null && !localizedAmount.IsEmpty) amount = localizedAmount.GetLocalizedString();
+                }
             }
-            catch { if (String.IsNullOrEmpty(amount)) amount = stat.GetSimpleAmount(); }
+            catch { }
+            if (String.IsNullOrEmpty(amount) && (int)stat.simepleAmount != 0)
+            {
+                try { amount = stat.GetSimpleAmount(); }
+                catch { }
+            }
             return Clean(amount + "  " + key);
         }
         void SelectIndex(Draft d, int n)

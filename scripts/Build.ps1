@@ -23,7 +23,7 @@ $refs = @('mscorlib','System','System.Core','netstandard','UnityEngine','UnityEn
     'UnityEngine.SharedInternalsModule','Photon3Unity3D','PhotonRealtime','PhotonUnityNetworking',
     'Assembly-CSharp') | ForEach-Object { "/reference:$managed\$_.dll" }
 $refs += "/reference:$Core\BepInEx.dll","/reference:$Core\0Harmony.dll"
-& $csc /nologo /target:library /optimize+ /nostdlib+ /noconfig "/out:$dll" @refs $src
+& $csc /nologo /codepage:65001 /target:library /optimize+ /nostdlib+ /noconfig "/out:$dll" @refs $src
 if ($LASTEXITCODE) { throw "Plugin build failed" }
 Write-Output "Built $dll"
 if ($Test) {
